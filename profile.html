@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}My Profile & Alert Settings{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width:650px">
+  <h2 class="mb-3">⚙️ Profile & Alert Settings
+    <small class="text-muted fs-6"> / அமைப்புகள்</small>
+  </h2>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}<div class="alert alert-success">{{ messages[0] }}</div>{% endif %}
+  {% endwith %}
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" value="{{ user.name }}" disabled>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" value="{{ user.email }}" disabled>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">📱 Mobile Number (for SMS/WhatsApp alerts)</label>
+          <input type="tel" name="phone" class="form-control"
+                 value="{{ user.phone or '' }}" placeholder="10-digit mobile number">
+          <div class="form-text">Required to receive SMS / WhatsApp alerts in Tamil.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">District / மாவட்டம்</label>
+          <select name="district" class="form-select">
+            {% for d in districts %}
+            <option value="{{ d }}" {% if user.district == d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Language / மொழி</label>
+          <select name="language" class="form-select">
+            <option value="en" {% if user.language == 'en' %}selected{% endif %}>English</option>
+            <option value="ta" {% if user.language == 'ta' %}selected{% endif %}>தமிழ் (Tamil)</option>
+          </select>
+        </div>
+
+        <h6 class="mt-4">🔔 Alert Preferences</h6>
+        <div class="form-check mb-2">
+          <input type="checkbox" name="sms_alerts" class="form-check-input" id="sms_on"
+                 {% if user.sms_alerts %}checked{% endif %}>
+          <label class="form-check-label" for="sms_on">
+            📩 SMS Alerts — scheme deadlines, weather warnings, pest risks
+          </label>
+        </div>
+        <div class="form-check mb-3">
+          <input type="checkbox" name="whatsapp_alerts" class="form-check-input" id="wa_on"
+                 {% if user.whatsapp_alerts %}checked{% endif %}>
+          <label class="form-check-label" for="wa_on">
+            💬 WhatsApp Alerts (Tamil) — requires WhatsApp Business API setup
+          </label>
+        </div>
+
+        <div class="alert alert-info py-2 small">
+          <strong>To enable real SMS/WhatsApp:</strong> Set <code>MSG91_AUTH_KEY</code> as an environment variable.
+          Free tier of MSG91 supports 25 SMS/day. See README for setup.
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">Save Settings</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

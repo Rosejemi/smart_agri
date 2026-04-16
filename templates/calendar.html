@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+        <h2 class="mb-0"><i class="fas fa-calendar-alt text-success me-2"></i>Crop Context Calendar</h2>
+        <p class="text-muted">A month-by-month guide based on district weather and crop stages.</p>
+    </div>
+</div>
+
+<div class="card p-4 shadow-sm mb-4">
+    <form method="POST" action="/calendar">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label text-muted small text-uppercase">Select Crop <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-seedling text-success"></i></span>
+                    <select name="crop" class="form-select" required>
+                        <option value="" disabled selected>Choose a crop...</option>
+                        {% for c in crops %}
+                        <option value="{{ c }}" {% if selected_crop == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label text-muted small text-uppercase">Your District <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-map-marker-alt text-primary"></i></span>
+                    <select name="district" class="form-select" required>
+                        <option value="" disabled selected>Select District</option>
+                        {% for dist in districts %}
+                        <option value="{{ dist }}" {% if selected_district == dist %}selected{% endif %}>{{ dist }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-magic me-2"></i>Generate Calendar
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if calendar %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm p-4">
+            <h4 class="mb-3 text-success"><i class="fas fa-calendar-check me-2"></i>{{ selected_crop }} Calendar for {{ selected_district }}</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th width="15%">Month</th>
+                            <th width="15%">Stage</th>
+                            <th width="40%">Activity / Action Item</th>
+                            <th width="30%">Weather Context</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in calendar %}
+                        <tr class="{% if entry.is_current %}table-success border-success{% endif %}">
+                            <td class="text-center font-monospace fw-bold">
+                                {{ entry.month }}
+                                {% if entry.is_current %}<br><span class="badge bg-success rounded-pill mt-1">Current</span>{% endif %}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-{{ entry.color_class }} px-3 py-2 fs-6">{{ entry.stage }}</span>
+                            </td>
+                            <td>
+                                <ul class="mb-0 text-secondary">
+                                    {% for action in entry.actions %}
+                                    <li>{{ action }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                            <td>
+                                <div class="small fw-bold {{ entry.weather_class }}">
+                                    <i class="{{ entry.weather_icon }} me-1"></i> {{ entry.weather_note }}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

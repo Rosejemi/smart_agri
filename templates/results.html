@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="glass-card" style="max-width: 1000px;">
+    <h2>Analysis Results for <span class="highlight">{{ district }}</span></h2>
+    <p>Decision Reliability: <span style="color: #4caf50; font-weight: bold;">{{ reliability }}</span> | Sustainability
+        Score: <span style="color: #4caf50; font-weight: bold;">{{ sustainability }}</span></p>
+
+    <!-- Top Cards -->
+    <div class="results-grid" style="margin-bottom: 2rem;">
+        <!-- Soil & Weather Summary -->
+        <div class="result-card">
+            <h3><i class="fas fa-layer-group"></i> Environmental Profile</h3>
+            <p style="font-size: 1rem;">Soil: <span class="highlight">{{ soil_type }}</span> (pH {{ ph }})</p>
+            <p style="font-size: 1rem;">Weather: {{ weather.temperature }}°C | {{ weather.rainfall }}mm Rain</p>
+        </div>
+
+        <!-- Main Recommendation -->
+        <div class="result-card" style="border-left-color: var(--accent-color); background: rgba(255, 202, 40, 0.1);">
+            <h3><i class="fas fa-check-circle"></i> Top Recommendation</h3>
+            <p class="highlight" style="font-size: 2.2rem;">{{ crop }}</p>
+            <p style="font-size: 1rem; color: #ddd;">Match Score: <span style="color: #4caf50; font-weight: bold;">{{
+                    top_crops[0].score }}%</span></p>
+        </div>
+
+        <!-- Profit -->
+        <div class="result-card" style="border-left-color: #64b5f6;">
+            <h3><i class="fas fa-wallet"></i> Est. Profit</h3>
+            <p class="highlight" style="font-size: 1.8rem;">₹ {{ profit }}</p>
+            <p style="font-size: 0.9rem;">From {{ yield }} kg yield</p>
+        </div>
+    </div>
+
+    <!-- Explanation & Comparisons -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; text-align: left;">
+
+        <!-- Explainable AI Box -->
+        <div
+            style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);">
+            <h3 style="color: var(--secondary-color); margin-bottom: 1rem;"><i class="fas fa-robot"></i> Why this
+                recommendation?</h3>
+            <p style="line-height: 1.6;">{{ explanation }}</p>
+            <ul style="margin-top: 1rem; padding-left: 1.2rem; color: #ccc;">
+                <li>Soil type supports root structure.</li>
+                <li>pH levels are within optimal range.</li>
+                <li>Current weather favors growth cycle.</li>
+            </ul>
+        </div>
+
+        <!-- Comparative Analysis -->
+        <div
+            style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);">
+            <h3 style="color: var(--accent-color); margin-bottom: 1rem;"><i class="fas fa-balance-scale"></i>
+                Comparative Analysis</h3>
+            <table style="width: 100%; text-align: left; color: #ddd;">
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <th style="padding: 8px;">Crop</th>
+                    <th style="padding: 8px;">Suitability</th>
+                    <th style="padding: 8px;">Status</th>
+                </tr>
+                {% for c in top_crops %}
+                <tr>
+                    <td style="padding: 8px;">{{ c.name }}</td>
+                    <td style="padding: 8px;">
+                        <div style="width: 100%; background: #333; height: 8px; border-radius: 4px;">
+                            <div
+                                style="width: {{ c.score }}%; background: var(--secondary-color); height: 100%; border-radius: 4px;">
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 8px;">{{ c.score }}%</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <div style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 15px;">
+            <canvas id="yieldChart"></canvas>
+        </div>
+        <div style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 15px;">
+            <canvas id="waterChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Advice Cards -->
+    <div class="results-grid">
+        <div class="result-card">
+            <h3><i class="fas fa-flask"></i> Fertilizer Plan</h3>
+            <p style="font-size: 1rem; font-weight: normal;">{{ fertilizer }}</p>
+        </div>
+        <div class="result-card">
+            <h3><i class="fas fa-water"></i> Irrigation Schedule</h3>
+            <p style="font-size: 1rem; font-weight: normal;">{{ irrigation }}</p>
+        </div>
+    </div>
+
+    <a href="/input" class="btn" style="background: transparent; border: 1px solid white;">Check Another Location</a>
+</div>
+
+<script>
+    // Yield Chart
+    const ctxYield = document.getElementById('yieldChart').getContext('2d');
+    new Chart(ctxYield, {
+        type: 'bar',
+        data: {
+            labels: ['0.5x Area', 'Current Area', '1.5x Area'],
+            datasets: [{
+                label: 'Projected Yield (kg)',
+                data: {{ chart_data.yield_trend | tojson }},
+        backgroundColor: 'rgba(76, 175, 80, 0.6)',
+        borderColor: 'rgba(76, 175, 80, 1)',
+        borderWidth: 1
+    }]
+        },
+        options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: 'white' } }, title: { display: true, text: 'Expected Yield vs Land Area', color: 'white' } },
+        scales: { y: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } }, x: { ticks: { color: 'white' } } }
+    }
+    });
+
+    // Water Chart
+    const ctxWater = document.getElementById('waterChart').getContext('2d');
+    new Chart(ctxWater, {
+        type: 'doughnut',
+        data: {
+            labels: ['Current Rainfall', 'Rice Need', 'Cotton Need'],
+            datasets: [{
+                data: [{{ chart_data.rainfall_val }}, 1200, 700],
+            backgroundColor: ['#4fc3f7', '#81c784', '#ffb74d'],
+        }]
+    },
+        options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: 'white' } }, title: { display: true, text: 'Rainfall vs Crop Needs (mm)', color: 'white' } }
+    }
+    });
+</script>
+{% endblock %}

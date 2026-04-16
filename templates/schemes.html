@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-success">📜 Uzhavan Schemes & Subsidies</h2>
+        <p class="text-muted">Government benefits tracked for you in real-time</p>
+    </div>
+    <span class="badge bg-danger rounded-pill p-2 animate__animated animate__pulse animate__infinite">
+        Live Updates Active
+    </span>
+</div>
+
+<!-- Search & Filter -->
+<div class="card p-3 mb-4 border-0 shadow-sm bg-light">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <input type="text" id="searchInput" class="form-control" placeholder="Search schemes...">
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="districtFilter">
+                <option value="All">All Districts</option>
+                {% for d in districts %}
+                <option value="{{ d }}">{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="cropFilter">
+                <option value="All">All Crops</option>
+                {% for c in crops %}
+                <option value="{{ c }}">{{ c }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-success w-100" onclick="applyFilters()">Filter</button>
+        </div>
+    </div>
+</div>
+
+<!-- Schemes Grid -->
+<div class="row g-4" id="schemesGrid">
+    {% for scheme in schemes %}
+    <div class="col-md-6 scheme-card" data-district="{{ scheme.district }}" data-crop="{{ scheme.crop }}">
+        <div class="card h-100 shadow-sm border-0 hover-lift">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="badge bg-info text-dark">{{ scheme.crop }}</span>
+                    {% if scheme.days_left <= 3 %} <span class="badge bg-danger">Expiring Soon!</span>
+                        {% else %}
+                        <span class="badge bg-success">Active</span>
+                        {% endif %}
+                </div>
+                <h5 class="card-title fw-bold text-dark">{{ scheme.name }}</h5>
+                <p class="text-success small fw-bold mb-1">{{ scheme.name_ta }}</p>
+                <p class="card-text text-muted mb-2">{{ scheme.benefits }}</p>
+                <p class="card-text text-muted small mb-3"><i>{{ scheme.benefits_ta }}</i></p>
+
+                <div class="d-flex justify-content-between align-items-center text-secondary small mb-3">
+                    <span><i class="fas fa-map-marker-alt me-1"></i> {{ scheme.district }}</span>
+                    <span><i class="fas fa-calendar-alt me-1"></i> Ends: {{ scheme.deadline }}</span>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-12">
+                        <a href="{{ scheme.link }}" target="_blank" class="btn btn-outline-success w-100">
+                            Apply <i class="fas fa-external-link-alt ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between align-items-center">
+                <small class="text-muted">Source: Gov Official • Verified</small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .hover-lift {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
+
+<script>
+    function applyFilters() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const dist = document.getElementById('districtFilter').value;
+        const crop = document.getElementById('cropFilter').value;
+
+        const cards = document.querySelectorAll('.scheme-card');
+
+        cards.forEach(card => {
+            const title = card.querySelector('.card-title').innerText.toLowerCase();
+            const cDist = card.getAttribute('data-district');
+            const cCrop = card.getAttribute('data-crop');
+
+            let show = true;
+
+            if (search && !title.includes(search)) show = false;
+            if (dist !== 'All' && cDist !== 'All' && cDist !== dist) show = false;
+            if (crop !== 'All' && cCrop !== 'All' && cCrop !== crop) show = false;
+
+            card.style.display = show ? 'block' : 'none';
+        });
+    }
+
+
+{% endblock %}

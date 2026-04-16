@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroSmart 2.0 - AI Smart Farming</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js -->
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- PWA -->
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#28a745">
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-green: #2e7d32;
+            --light-green: #e8f5e9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: var(--primary-green) !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand,
+        .nav-link {
+            color: white !important;
+        }
+
+        .nav-link:hover {
+            opacity: 0.8;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+            background-color: white;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-green);
+            border-color: var(--primary-green);
+        }
+
+        .btn-primary:hover {
+            background-color: #1b5e20;
+        }
+
+        .footer {
+            background-color: #1b1b1b;
+            color: #aaa;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        /* Floating Chat Widget Styles */
+        .floating-chat-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--primary-green), #66bb6a);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            transition: transform 0.3s;
+            border: none;
+        }
+
+        .floating-chat-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .floating-chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            z-index: 9998;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease-out;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .floating-chat-window.active {
+            display: flex;
+        }
+
+        .chat-header {
+            padding: 15px;
+            background: var(--primary-green);
+            color: white;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-close {
+            cursor: pointer;
+            font-size: 1.2rem;
+            background: none;
+            border: none;
+            color: white;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background-color: #f8f9fa;
+        }
+
+        .message {
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+        }
+
+        .user-msg {
+            background-color: var(--primary-green);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .bot-msg {
+            background-color: #e9ecef;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .chat-footer {
+            padding: 10px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-footer input {
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 8px 15px;
+            flex: 1;
+            outline: none;
+        }
+
+        .chat-footer button {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="logo" href="/"><i class="fas fa-leaf me-2"></i>AgroSmart 2.0</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto nav-links align-items-center">
+                    <li class="nav-item me-3">
+                        <div id="google_translate_element"></div>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            Features
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/soil">Soil Analysis</a></li>
+                            <li><a class="dropdown-item" href="/crop">Crop Recommendation</a></li>
+                            <li><a class="dropdown-item" href="/price">Price Prediction</a></li>
+                            <li><a class="dropdown-item" href="/irrigation">Smart Irrigation</a></li>
+                            <li><a class="dropdown-item" href="/calendar">Crop Calendar</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="/schemes">Scheme Tracker</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="/login">Login</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/register">Register</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container flex-grow-1">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer text-center">
+        <div class="container">
+            <p class="mb-0">&copy; 2024 AgroSmart 2.0. AI-based Sustainable Agriculture Platform.</p>
+        </div>
+    </footer>
+
+    <!-- Chatbot Widget -->
+    <button class="floating-chat-btn" onclick="toggleChat()">
+        <i class="fas fa-robot"></i>
+    </button>
+
+    <div class="floating-chat-window" id="chat-window-container">
+        <div class="chat-header">
+            <span>AgroSmart Assistant</span>
+            <button class="chat-close" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="message bot-msg">Hello! Ask me about crops, prices, or recent predictions.</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chat-input" placeholder="Type a message..." onkeypress="handleKey(event)">
+            <button onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Google Translate Script -->
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,ta',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript"
+        src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <!-- Chatbot Script -->
+    <script>
+        function toggleChat() {
+            const chatWindow = document.getElementById('chat-window-container');
+            chatWindow.classList.toggle('active');
+            if (chatWindow.classList.contains('active')) {
+                document.getElementById('chat-input').focus();
+            }
+        }
+
+        function handleKey(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const chatBody = document.getElementById('chat-body');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            // User Message
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message user-msg';
+            userDiv.textContent = text;
+            chatBody.appendChild(userDiv);
+
+            input.value = '';
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            // Loading state (optional, could add 3 dots)
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+
+                const data = await response.json();
+
+                // Bot Message
+                const botDiv = document.createElement('div');
+                botDiv.className = 'message bot-msg';
+                botDiv.textContent = data.response;
+                chatBody.appendChild(botDiv);
+
+                chatBody.scrollTop = chatBody.scrollHeight;
+            } catch (error) {
+                console.error('Chat Error:', error);
+                const errDiv = document.createElement('div');
+                errDiv.className = 'message bot-msg';
+                errDiv.textContent = "Sorry, I'm having trouble connecting right now.";
+                chatBody.appendChild(errDiv);
+            }
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/agrosmart_realtime.js') }}"></script>
+    <script>
+        function detectLocation() {
+            if (navigator.geolocation) {
+                let btn = document.getElementById("detect-btn");
+                let status = document.getElementById("location-status");
+                
+                if(btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                if(status) {
+                    status.innerText = "Detecting your location...";
+                    status.className = "text-info mt-1 small";
+                }
+                
+                navigator.geolocation.getCurrentPosition((position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&accept-language=en`)
+                    .then(res => res.json())
+                    .then(data => {
+                        let district = data.address.state_district || data.address.county || data.address.city || data.address.town || data.address.region;
+                        if(district) {
+                            district = district.replace(' District', '').trim();
+                            let districtInput = document.getElementById('district-input');
+                            if(districtInput) districtInput.value = district;
+                            if(status) {
+                                status.innerText = "Location detected: " + district;
+                                status.className = "text-success mt-1 small";
+                            }
+                        } else {
+                            if(status) {
+                                status.innerText = "Could not resolve district name.";
+                                status.className = "text-danger mt-1 small";
+                            }
+                        }
+                        if(btn) {
+                            btn.innerHTML = '<i class="fas fa-check"></i>';
+                            setTimeout(() => { btn.innerHTML = '<i class="fas fa-location-arrow"></i>'; }, 3000);
+                        }
+                    })
+                    .catch(e => {
+                        if(status) {
+                            status.innerText = "Server error while fetching location.";
+                            status.className = "text-danger mt-1 small";
+                        }
+                        if(btn) btn.innerHTML = '<i class="fas fa-location-arrow"></i>';
+                    });
+                }, (error) => {
+                    if(status) {
+                        status.innerText = "Location access denied or failed.";
+                        status.className = "text-danger mt-1 small";
+                    }
+                    if(btn) btn.innerHTML = '<i class="fas fa-location-arrow"></i>';
+                });
+            } else {
+                alert("Geolocation is not supported by your browser.");
+            }
+        }
+
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    }, err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

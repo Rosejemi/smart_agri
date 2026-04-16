@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12 text-center">
+        <h2 class="text-warning fw-bold">💰 Market Price Predictor</h2>
+        <p class="text-muted">Estimate future crop prices based on Season, Location, and Weather.</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Input Panel -->
+    <div class="col-md-4">
+        <div class="card p-4 shadow-sm border-0 mb-4 bg-white">
+            <h4 class="text-warning border-bottom pb-2 mb-3">📊 Prediction Inputs</h4>
+            <form id="price-form" action="/price" method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">🌾 Select Crop</label>
+                    <select name="crop" class="form-select" required>
+                        <option value="" disabled selected>Choose Crop...</option>
+                        {% for c in crops %}
+                        <option value="{{ c }}" {% if c==selected_crop %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📍 Market Location (District)</label>
+                    <div class="input-group">
+                        <input list="district-list" type="text" name="location" id="district-input" class="form-control" placeholder="Enter or Detect Location" required value="{{ selected_location|default('') }}">
+                        <datalist id="district-list">
+                            {% for d in districts %}
+                            <option value="{{ d }}"></option>
+                            {% endfor %}
+                        </datalist>
+                        <button type="button" class="btn btn-outline-warning" id="detect-btn" onclick="detectLocation()" title="Use Live Location">
+                            <i class="fas fa-location-arrow"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted mt-1" id="location-status">Select, type, or use live location</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📅 Prediction Date</label>
+                    <input type="date" name="date" class="form-control" required>
+                    <small class="text-muted">Select future date for forecast</small>
+                </div>
+                <button type="submit" class="btn btn-warning text-dark w-100 fw-bold">🚀 Predict Price</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Panel -->
+    {% if predicted_price is not none %}
+    <div class="col-md-8">
+        <div class="card p-4 shadow border-warning h-100 text-center">
+            <h5 class="text-muted mb-3">{{ selected_crop }} Price Forecast ({{ selected_location }})</h5>
+
+            <div class="price-display py-4 bg-light rounded mb-4">
+                <h1 class="display-3 fw-bold text-dark" id="live-price-display">₹ {{ predicted_price }} <small
+                        class="fs-4 text-muted">/
+                        kg</small></h1>
+                <small id="live-price-ts" class="text-muted"></small>
+
+                <div class="mt-2">
+                    {% if trend == 'Rising' %}
+                    <span class="badge bg-danger fs-6 p-2"><i class="fas fa-arrow-trend-up me-1"></i> Trend:
+                        Rising</span>
+                    {% elif trend == 'Falling' %}
+                    <span class="badge bg-success fs-6 p-2"><i class="fas fa-arrow-trend-down me-1"></i> Trend:
+                        Falling</span>
+                    {% else %}
+                    <span class="badge bg-secondary fs-6 p-2"><i class="fas fa-minus me-1"></i> Trend: Stable</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h5 class="text-start border-bottom pb-2 mb-3">🔍 Key Influencing Factors</h5>
+            <div class="row g-3">
+                <div class="col-md-3 col-6">
+                    <div class="p-3 border rounded h-100">
+                        <i class="fas fa-calendar-alt fa-2x text-primary mb-2"></i>
+                        <p class="mb-0 text-muted small">Season</p>
+                        <h6 class="fw-bold">{{ factors.season }}</h6>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="p-3 border rounded h-100">
+                        <i class="fas fa-cloud-showers-heavy fa-2x text-info mb-2"></i>
+                        <p class="mb-0 text-muted small">Rainfall</p>
+                        <h6 class="fw-bold">{{ factors.rainfall }} mm</h6>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="p-3 border rounded h-100">
+                        <i class="fas fa-chart-bar fa-2x text-warning mb-2"></i>
+                        <p class="mb-0 text-muted small">Est. Yield</p>
+                        <h6 class="fw-bold">{{ factors.yield_est }}</h6>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="p-3 border rounded h-100">
+                        <i class="fas fa-truck fa-2x text-secondary mb-2"></i>
+                        <p class="mb-0 text-muted small">Demand</p>
+                        <h6 class="fw-bold">{% if trend == 'Rising' %}High{% else %}Normal{% endif %}</h6>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mandi-table-loader" style="display:none;">Loading mandi prices...</div>
+            <table class="table table-sm mt-2">
+                <thead>
+                    <tr>
+                        <th>District</th>
+                        <th>Price (₹/kg)</th>
+                        <th>Trend</th>
+                    </tr>
+                </thead>
+                <tbody id="mandi-table-body"></tbody>
+            </table>
+
+            <div class="alert alert-dark border mt-4 text-start">
+                <i class="fas fa-satellite-dish text-success me-2"></i>
+                <small>
+                    <strong>Data Source:</strong> Real-time prices are fetched directly from <strong>data.gov.in (Agmarknet API)</strong>.
+                    Predictions are generated by our AI model combining live inputs with historical trends, seasonal yield, and local weather patterns.
+                </small>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-md-8">
+        <div
+            class="card p-5 text-center shadow-sm h-100 d-flex flex-column align-items-center justify-content-center border-0 bg-light">
+            <i class="fas fa-coins fa-4x text-warning mb-3 opacity-50"></i>
+            <h4 class="text-dark">Check Market Trends</h4>
+            <p class="text-muted max-w-sm">Select a crop and date to see how prices might change in your district.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

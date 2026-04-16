@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12 text-center">
+        <h2 class="text-success fw-bold">🌱 Farmer Soil Test</h2>
+        <p class="text-muted">Simple AI check for your land health.</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Input Form -->
+    <div class="col-lg-4 mb-4">
+        <div class="card p-4 shadow-sm border-0 bg-white">
+            <h4 class="mb-4 text-success border-bottom pb-2">1. Enter Field Details</h4>
+            <form method="POST" action="/soil">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📍 District (Location)</label>
+                    <div class="input-group">
+                        <input list="district-list" type="text" name="district" id="district-input" class="form-control" placeholder="Enter or Detect Location" required value="{{ selected_district|default('') }}">
+                        <datalist id="district-list">
+                            {% for d in districts %}
+                            <option value="{{ d }}"></option>
+                            {% endfor %}
+                        </datalist>
+                        <button type="button" class="btn btn-outline-success" id="detect-btn" onclick="detectLocation()" title="Use Live Location">
+                            <i class="fas fa-location-arrow"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted mt-1" id="location-status">Select, type, or use live location</small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">🧱 Soil Type</label>
+                    <select name="soil_type" class="form-select" required>
+                        <option value="" disabled selected>Select Soil Type</option>
+                        {% for s in soil_types %}
+                        <option value="{{ s }}" {% if selected_soil==s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📆 Current Season</label>
+                    <select name="season" class="form-select" required>
+                        <option value="Auto" {% if not selected_season or selected_season == 'Auto' %}selected{% endif %}>Auto-Detect Season</option>
+                        {% for sea in seasons %}
+                        <option value="{{ sea }}" {% if selected_season==sea %}selected{% endif %}>{{ sea }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">🌾 Previous Crop (Optional)</label>
+                    <input type="text" name="prev_crop" class="form-control" placeholder="e.g. Maize, Pulses"
+                        list="crops_list">
+                    <datalist id="crops_list">
+                        <option value="Rice">
+                        <option value="Maize">
+                        <option value="Cotton">
+                        <option value="Pulses">
+                        <option value="Sugarcane">
+                    </datalist>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 py-2 fw-bold">🔍 Check Soil Health</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Display -->
+    <div class="col-lg-8">
+        {% if results %}
+        <div class="card p-4 shadow border-success h-100">
+            <h3 class="mb-4 text-success border-bottom pb-2">2. Soil Health Report</h3>
+
+            <div class="row g-4">
+                <!-- pH Card -->
+                <div class="col-md-6">
+                    <div class="card bg-light p-3 border-0 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title text-secondary mb-0">💧 Soil pH (Acidity)</h5>
+                            <span
+                                class="badge {% if results.ph_status == 'Neutral' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                {{ results.ph_status }}
+                            </span>
+                        </div>
+
+                        <h2 class="display-4 fw-bold text-dark my-2">{{ results.ph }}</h2>
+                        <small class="text-muted">
+                            {% if results.ph_status == 'Acidic' %}Too Sour (Need Lime){% elif results.ph_status ==
+                            'Alkaline' %}Too Salty (Need Gypsum){% else %}Good Balance{% endif %}
+                        </small>
+
+                        <div class="progress mt-3" style="height: 10px;">
+                            <div class="progress-bar bg-danger" style="width: 30%"></div>
+                            <div class="progress-bar bg-success" style="width: 40%"></div>
+                            <div class="progress-bar bg-info" style="width: 30%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fertility Overview -->
+                <div class="col-md-6">
+                    <div class="card bg-light p-3 border-0 h-100 d-flex flex-column justify-content-center text-center">
+                        <h5 class="text-secondary mb-3"><i class="fas fa-seedling text-success me-2"></i>Soil Power</h5>
+                        <h2
+                            class="display-4 fw-bold {% if results.fertility == 'High' %}text-success{% elif results.fertility == 'Medium' %}text-warning{% else %}text-danger{% endif %}">
+                            {{ results.fertility }}
+                        </h2>
+                        <p class="text-muted">Overall growing power</p>
+                    </div>
+                </div>
+
+                <!-- Nutrients Grid -->
+                <div class="col-12 mt-4">
+                    <h5 class="text-dark ps-2">Nutrient Levels (Plant Food)</h5>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <div class="card p-3 text-center border shadow-sm h-100">
+                        <i class="fas fa-leaf fa-2x text-success mb-2"></i>
+                        <small class="text-muted">Nitrogen (N)</small>
+                        <span class="d-block small text-secondary">Leaf Growth</span>
+                        <h5 class="mt-2 text-success fw-bold">{{ results.nitrogen }}</h5>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <div class="card p-3 text-center border shadow-sm h-100">
+                        <i class="fas fa-carrot fa-2x text-warning mb-2"></i>
+                        <small class="text-muted">Phosphorus (P)</small>
+                        <span class="d-block small text-secondary">Roots & Seeds</span>
+                        <h5 class="mt-2 text-warning fw-bold">{{ results.phosphorus }}</h5>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <div class="card p-3 text-center border shadow-sm h-100">
+                        <i class="fas fa-apple-alt fa-2x text-danger mb-2"></i>
+                        <small class="text-muted">Potassium (K)</small>
+                        <span class="d-block small text-secondary">Fruit Quality</span>
+                        <h5 class="mt-2 text-danger fw-bold">{{ results.potassium }}</h5>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card p-3 text-center border shadow-sm h-100">
+                        <i class="fas fa-fire fa-2x text-primary mb-2"></i>
+                        <small class="text-muted">Carbon (OC)</small>
+                        <span class="d-block small text-secondary">Energy</span>
+                        <h5 class="mt-2 text-primary fw-bold">{{ results.organic_carbon }}</h5>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="alert alert-success mt-4 d-flex align-items-center" role="alert">
+                <i class="fas fa-lightbulb me-3 fs-3"></i>
+                <div>
+                    <strong>Farmer Tip:</strong>
+                    {% if results.ph_status == 'Acidic' %}
+                    Your soil is <b>Sour (Acidic)</b>. You can add <b>Lime</b> to sweeten it.
+                    {% elif results.ph_status == 'Alkaline' %}
+                    Your soil is <b>Salty (Alkaline)</b>. You can add <b>Gypsum</b> to fix it.
+                    {% else %}
+                    Your soil is <b>Good (Neutral)</b>. It is ready for most crops!
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Placeholder -->
+        <div
+            class="card p-5 text-center shadow-sm h-100 d-flex flex-column align-items-center justify-content-center border-0 bg-light">
+            <i class="fas fa-tractor fa-4x text-success mb-3 opacity-50"></i>
+            <h4 class="text-dark">Start Soil Check</h4>
+            <p class="text-muted max-w-sm">Select your district and soil type to check if your land is healthy.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

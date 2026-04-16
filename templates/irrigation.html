@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12 text-center">
+        <h2 class="text-info fw-bold">💧 Precision Irrigation Planner</h2>
+        <p class="text-muted">Save water with Variety-Based Recommendations & Photovapor Analysis.</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Input Panel -->
+    <div class="col-md-4">
+        <div class="card p-4 shadow-sm border-0 mb-4 bg-white">
+            <h4 class="text-info border-bottom pb-2 mb-3">🚜 Farm Details</h4>
+            <form id="irrigation-form" action="/irrigation" method="POST">
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📍 District</label>
+                    <div class="input-group">
+                        <input list="district-list" type="text" name="district" id="district-input" class="form-control" placeholder="Enter or Detect Location" required value="{{ results.district if results else '' }}">
+                        <datalist id="district-list">
+                            {% for d in districts %}
+                            <option value="{{ d }}"></option>
+                            {% endfor %}
+                        </datalist>
+                        <button type="button" class="btn btn-outline-info" id="detect-btn" onclick="detectLocation()" title="Use Live Location">
+                            <i class="fas fa-location-arrow"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted mt-1" id="location-status">Select, type, or use live location</small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">🌾 Crop Name</label>
+                    <select name="crop" id="cropSelect" class="form-select" required onchange="updateVarieties()">
+                        <option value="" disabled selected>Select Crop</option>
+                        {% for c in crops %}
+                        <option value="{{ c }}">{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">🧬 Crop Variety</label>
+                    <select name="variety" id="varietySelect" class="form-select" required>
+                        <option value="" disabled selected>Select Variety</option>
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">📆 Season</label>
+                    <select name="season" class="form-select" required>
+                        <option value="Auto" {% if not results or results.weather.season == 'Auto' %}selected{% endif %}>Auto-Detect Season</option>
+                        <option value="Kharif (Monsoon)" {% if results and results.weather.season == 'Kharif (Monsoon)' %}selected{% endif %}>Kharif - Monsoon</option>
+                        <option value="Rabi (Winter)" {% if results and results.weather.season == 'Rabi (Winter)' %}selected{% endif %}>Rabi - Winter</option>
+                        <option value="Zaid (Summer)" {% if results and results.weather.season == 'Zaid (Summer)' %}selected{% endif %}>Zaid - Summer</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-info text-white w-100 fw-bold">🔍 Analyze Water Need</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Panel -->
+    {% if results %}
+    <div class="col-md-8">
+        <div class="card p-4 shadow border-info h-100">
+            <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+                <div>
+                    <h4 class="text-dark mb-0 fw-bold">{{ results.crop }} <small class="text-muted fs-6">({{
+                            results.variety }})</small></h4>
+                    <small class="text-muted">Location: <span data-weather="temperature">{{ results.weather.temperature
+                            }}</span>°C | Humidity: <span data-weather="humidity">{{
+                            results.weather.humidity }}</span>%</small>
+                </div>
+                <div class="text-end">
+                    <h2 class="mb-0 fw-bold text-info">{{ results.p_index }}</h2>
+                    <small class="text-muted">Photovapor Index</small>
+                </div>
+            </div>
+
+            <div id="rain-alert-banner" class="alert alert-warning mt-2" style="display:none;"></div>
+
+            <!-- Recommendation Grid -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded border-start border-4 border-primary">
+                        <label class="text-muted small">Recommended Method</label>
+                        <h5 class="fw-bold text-dark mt-1"><i class="fas fa-faucet text-primary me-2"></i>{{
+                            results.method }}</h5>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded border-start border-4 border-warning">
+                        <label class="text-muted small">Frequency</label>
+                        <h5 class="fw-bold text-dark mt-1"><i class="fas fa-clock text-warning me-2"></i>{{
+                            results.frequency }}</h5>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Reasoning -->
+            <div class="alert alert-info border-0 shadow-sm">
+                <h5 class="alert-heading fw-bold"><i class="fas fa-brain me-2"></i>Why this recommendation?</h5>
+                <p class="mb-0 fs-5">{{ results.reason }}</p>
+            </div>
+
+            <div class="mt-3">
+                <p class="small text-muted mb-0">
+                    <strong>Note:</strong>
+                    Photovapor Index (PVI) measures how fast water evaporates from soil/plants.
+                    Higher PVI = More Frequent Irrigation.
+                    <br>
+                    <em>Robusta Banana needs more water than Poovan due to leaf structure.</em>
+                </p>
+            </div>
+
+        </div>
+    </div>
+    {% else %}
+    <div class="col-md-8">
+        <div
+            class="card p-5 text-center shadow-sm h-100 d-flex flex-column align-items-center justify-content-center border-0 bg-light">
+            <i class="fas fa-water fa-4x text-info mb-3 opacity-50"></i>
+            <h4 class="text-dark">Smart Irrigation Planner</h4>
+            <p class="text-muted max-w-sm">
+                Select your specific crop variety (e.g. Robusta Banana or Short-duration Rice) to get precise water
+                schedules tailored to Thoothukudi's climate.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Dynamic Variety Script -->
+<script type="application/json" id="cropVarietiesData">
+    {{ crop_varieties | tojson | safe }}
+</script>
+<script>
+    const varieties = JSON.parse(document.getElementById('cropVarietiesData').textContent);
+
+    function updateVarieties() {
+        const cropSelect = document.getElementById('cropSelect');
+        const varietySelect = document.getElementById('varietySelect');
+        const selectedCrop = cropSelect.value;
+
+        // Clear existing
+        varietySelect.innerHTML = '<option value="" disabled selected>Select Variety</option>';
+
+        if (varieties[selectedCrop]) {
+            varieties[selectedCrop].forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v;
+                opt.textContent = v;
+                varietySelect.appendChild(opt);
+            });
+        } else {
+            const opt = document.createElement('option');
+            opt.value = "Generic";
+            opt.textContent = "Standard Variety";
+            varietySelect.appendChild(opt);
+        }
+    }
+</script>
+{% endblock %}

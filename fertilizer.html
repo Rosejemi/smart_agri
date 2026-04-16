@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Fertilizer Calculator{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">🧪 Fertilizer Calculator
+    <small class="text-muted fs-6"> / உர கணக்கீடு</small>
+  </h2>
+
+  <div class="row">
+    <div class="col-md-5">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form method="POST">
+            <div class="mb-3">
+              <label class="form-label">Crop / பயிர்</label>
+              <select name="crop" class="form-select" required>
+                {% for c in crops %}
+                <option value="{{ c }}" {% if plan and plan.crop == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Area (acres) / நிலம் (ஏக்கர்)</label>
+              <input type="number" name="area" class="form-control" min="0.25" step="0.25"
+                     value="{{ plan.area if plan else 1 }}" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Soil Nitrogen Status</label>
+              <select name="soil_n" class="form-select">
+                {% for lvl in nutrient_levels %}
+                <option value="{{ lvl }}">{{ lvl }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Soil Phosphorus Status</label>
+              <select name="soil_p" class="form-select">
+                {% for lvl in nutrient_levels %}
+                <option value="{{ lvl }}">{{ lvl }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Soil Potassium Status</label>
+              <select name="soil_k" class="form-select">
+                {% for lvl in nutrient_levels %}
+                <option value="{{ lvl }}">{{ lvl }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Calculate Plan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {% if plan %}
+    <div class="col-md-7">
+      <div class="card border-success shadow-sm">
+        <div class="card-header bg-success text-white">
+          Fertilizer Plan — {{ plan.crop }} ({{ plan.area }} acres)
+        </div>
+        <div class="card-body">
+          <div class="row text-center mb-3">
+            <div class="col-4">
+              <div class="bg-info bg-opacity-10 rounded p-2">
+                <div class="fs-4 fw-bold text-info">{{ plan.N_kg }} kg</div>
+                <small>Nitrogen (N)</small><br>
+                <small class="text-muted">{{ plan.urea_bags }} bags Urea</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="bg-warning bg-opacity-10 rounded p-2">
+                <div class="fs-4 fw-bold text-warning">{{ plan.P_kg }} kg</div>
+                <small>Phosphorus (P)</small><br>
+                <small class="text-muted">{{ plan.dap_bags }} bags DAP</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="bg-danger bg-opacity-10 rounded p-2">
+                <div class="fs-4 fw-bold text-danger">{{ plan.K_kg }} kg</div>
+                <small>Potassium (K)</small><br>
+                <small class="text-muted">{{ plan.mop_bags }} bags MOP</small>
+              </div>
+            </div>
+          </div>
+
+          <h6>📅 Application Schedule</h6>
+          <table class="table table-bordered table-sm">
+            <thead class="table-light"><tr><th>Time</th><th>Fertilizer</th></tr></thead>
+            <tbody>
+              {% for step in plan.schedule %}
+              <tr><td>{{ step.time }}</td><td>{{ step.fertilizer }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+
+          <div class="alert alert-success mb-0">
+            💰 Estimated Fertilizer Cost: <strong>₹{{ plan.cost_estimate }}</strong>
+            <small class="text-muted"> (based on current market rates: Urea ₹266/bag, DAP ₹1350/bag, MOP ₹900/bag)</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

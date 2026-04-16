@@ -1,0 +1,11 @@
+Flask==3.0.0
+scikit-learn
+pandas
+numpy
+joblib
+requests
+flask-sqlalchemy
+werkzeug
+flask-login
+beautifulsoup4
+gunicorn

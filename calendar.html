@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Crop Calendar{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">🗓️ Crop Calendar — Month-by-Month Planner
+    <small class="text-muted fs-6"> / பயிர் காலண்டர்</small>
+  </h2>
+
+  <form method="POST" class="row g-3 mb-4">
+    <div class="col-md-3">
+      <label class="form-label">Crop / பயிர்</label>
+      <select name="crop" class="form-select" required onchange="this.form.submit()">
+        {% for c in crops %}
+        <option value="{{ c }}" {% if c == selected_crop %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">District</label>
+      <select name="district" class="form-select" onchange="this.form.submit()">
+        {% for d in districts %}
+        <option value="{{ d }}" {% if d == district %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Season</label>
+      <select name="season" class="form-select" onchange="this.form.submit()">
+        <option value="Auto">Auto (from weather)</option>
+        {% for s in all_seasons %}
+        <option value="{{ s }}" {% if s == season_key %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+      <button type="submit" class="btn btn-success w-100">View Calendar</button>
+    </div>
+  </form>
+
+  {% if cal %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-success text-white">
+      <strong>{{ selected_crop }} — {{ season_key }} Season</strong>
+      &nbsp;|&nbsp; 🌧 Sow: Month {{ cal.sow | join(', ') }}
+      &nbsp;|&nbsp; 🌾 Harvest: Month {{ cal.harvest | join(', ') }}
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-bordered mb-0">
+          <thead class="table-light">
+            <tr>
+              {% for m in range(1,13) %}
+              <th class="text-center {% if m == current_month %}table-success{% endif %}" style="min-width:80px">
+                {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1] }}
+                {% if m == current_month %}<br><span class="badge bg-success">Now</span>{% endif %}
+              </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Sow / Grow / Harvest bars -->
+            <tr>
+              {% for m in range(1,13) %}
+              <td class="text-center p-1">
+                {% if m in cal.sow %}
+                  <span class="badge bg-primary w-100">🌱 Sow</span>
+                {% elif m in cal.harvest %}
+                  <span class="badge bg-warning text-dark w-100">🌾 Harvest</span>
+                {% elif cal.sow and cal.harvest %}
+                  {% set min_sow = cal.sow | min %}
+                  {% set max_harv = cal.harvest | max %}
+                  {% if min_sow <= m <= max_harv %}
+                    <span class="badge bg-success w-100">🌿 Growing</span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              {% endfor %}
+            </tr>
+            <!-- Operations row -->
+            <tr>
+              {% for m in range(1,13) %}
+              <td class="text-center p-1" style="font-size:0.72rem">
+                {% if m | string in cal.ops %}
+                  {{ cal.ops[m | string] }}
+                {% elif m in cal.ops %}
+                  {{ cal.ops[m] }}
+                {% else %}
+                  &nbsp;
+                {% endif %}
+              </td>
+              {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card border-success">
+        <div class="card-body">
+          <h6>📌 Key Operations This Month</h6>
+          {% set cm = current_month %}
+          {% if cm in cal.ops %}
+            <p class="mb-0 text-success fw-bold">{{ cal.ops[cm] }}</p>
+          {% elif cm | string in cal.ops %}
+            <p class="mb-0 text-success fw-bold">{{ cal.ops[cm | string] }}</p>
+          {% else %}
+            <p class="text-muted mb-0">No specific operation this month for {{ selected_crop }}.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card border-info">
+        <div class="card-body">
+          <h6>🌦 Current Weather — {{ district }}</h6>
+          <p class="mb-0">🌡 {{ weather.temperature }}°C &nbsp;|&nbsp; 💧 {{ weather.humidity }}%
+             &nbsp;|&nbsp; 🌧 {{ weather.rainfall }}mm &nbsp;|&nbsp; {{ weather.season }}</p>
+          <small class="text-muted">Source: {{ weather.source }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="alert alert-warning">No calendar data available for {{ selected_crop }} in {{ season_key }} season.</div>
+  {% endif %}
+</div>
+{% endblock %}

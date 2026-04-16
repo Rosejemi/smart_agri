@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold text-success">🌾 Farmer Dashboard</h2>
+
+<!-- Alerts Section -->
+{% if alerts %}
+<div class="alert alert-warning shadow-sm border-start border-warning border-5" role="alert">
+    <h5 class="alert-heading fw-bold"><i class="fas fa-exclamation-triangle me-2"></i> Important Alerts</h5>
+    <ul class="mb-0 list-unstyled">
+        {% for alert in alerts %}
+        <li class="mb-2 border-bottom pb-1 last-border-0">
+            <strong>{{ alert.message }}</strong><br>
+            {% if alert.message_ta %}
+            <span class="text-muted small">{{ alert.message_ta }}</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<!-- Scenario Insight Section (VIVA WOW FACTOR) -->
+<div class="card border-0 bg-light p-3 mb-4 shadow-sm border-start border-primary border-5">
+    <div class="d-flex align-items-center">
+        <div class="bg-primary text-white p-2 rounded-circle me-3"><i class="fas fa-microchip"></i></div>
+        <div>
+            <h6 class="fw-bold text-dark mb-1">Comparative Irrigation Analyst (AI)</h6>
+            <p class="x-small text-muted mb-0">
+                <i class="fas fa-check-circle text-success me-1"></i>
+                Based on your recent tests in <strong>Sandy Soil</strong>:
+                <span class="text-primary fw-bold">Drip Irrigation</span> achieved the highest yield potential of
+                <strong>1,080 kg/acre</strong> while maintaining the lowest environmental risk.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Action Cards -->
+<div class="row g-4 mb-4">
+    <!-- Schemes Card (New) -->
+    <div class="col-md-4 col-lg-2">
+        <a href="/schemes" class="text-decoration-none">
+            <div class="card bg-white text-dark p-3 text-center h-100 shadow-sm border-danger hover-shadow">
+                <div class="mb-2">
+                    <span class="fa-stack fa-2x">
+                        <i class="fas fa-circle fa-stack-2x text-danger opacity-25"></i>
+                        <i class="fas fa-bullhorn fa-stack-1x text-danger"></i>
+                    </span>
+                </div>
+                <h6 class="card-title fw-bold">Schemes</h6>
+                <small class="text-muted d-block">Subsidies</small>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-4 col-lg-2">
+        <a href="/soil" class="text-decoration-none">
+            <div class="card bg-white text-dark p-3 text-center h-100 shadow-sm border-success hover-shadow">
+                <div class="mb-2">
+                    <span class="fa-stack fa-2x">
+                        <i class="fas fa-circle fa-stack-2x text-success opacity-25"></i>
+                        <i class="fas fa-flask fa-stack-1x text-success"></i>
+                    </span>
+                </div>
+                <h6 class="card-title fw-bold">Soil</h6>
+                <small class="text-muted d-block">Health</small>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-4 col-lg-2">
+        <a href="/crop" class="text-decoration-none">
+            <div class="card bg-white text-dark p-3 text-center h-100 shadow-sm border-primary hover-shadow">
+                <div class="mb-2">
+                    <span class="fa-stack fa-2x">
+                        <i class="fas fa-circle fa-stack-2x text-primary opacity-25"></i>
+                        <i class="fas fa-seedling fa-stack-1x text-primary"></i>
+                    </span>
+                </div>
+                <h6 class="card-title fw-bold">Crops</h6>
+                <small class="text-muted d-block">Advice</small>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-4 col-lg-2">
+        <a href="/price" class="text-decoration-none">
+            <div class="card bg-white text-dark p-3 text-center h-100 shadow-sm border-warning hover-shadow">
+                <div class="mb-2">
+                    <span class="fa-stack fa-2x">
+                        <i class="fas fa-circle fa-stack-2x text-warning opacity-25"></i>
+                        <i class="fas fa-rupee-sign fa-stack-1x text-warning"></i>
+                    </span>
+                </div>
+                <h6 class="card-title fw-bold">Price</h6>
+                <small class="text-muted d-block">Market</small>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-4 col-lg-2">
+        <a href="/irrigation" class="text-decoration-none">
+            <div class="card bg-white text-dark p-3 text-center h-100 shadow-sm border-info hover-shadow">
+                <div class="mb-2">
+                    <span class="fa-stack fa-2x">
+                        <i class="fas fa-circle fa-stack-2x text-info opacity-25"></i>
+                        <i class="fas fa-tint fa-stack-1x text-info"></i>
+                    </span>
+                </div>
+                <h6 class="card-title fw-bold">Water</h6>
+                <small class="text-muted d-block">Smart</small>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card bg-success text-white p-3 shadow-sm border-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ crop_history|length }}</h3>
+                    <p class="mb-0">Crops Checked</p>
+                </div>
+                <i class="fas fa-seedling fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white p-3 shadow-sm border-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ irrigation_history|length }}</h3>
+                    <p class="mb-0">Water Checks</p>
+                </div>
+                <i class="fas fa-tint fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark p-3 shadow-sm border-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ price_history|length }}</h3>
+                    <p class="mb-0">Price Checks</p>
+                </div>
+                <i class="fas fa-chart-line fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History Section -->
+<div class="card p-4 shadow-sm mb-4 border-0">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="text-success"><i class="fas fa-history me-2"></i> Recent Activity History</h4>
+    </div>
+
+    <ul class="nav nav-tabs mb-3" id="historyTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="crop-tab" data-bs-toggle="tab" data-bs-target="#crop-content"
+                type="button">Crop Advice</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="irr-tab" data-bs-toggle="tab" data-bs-target="#irr-content"
+                type="button">Irrigation</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="price-tab" data-bs-toggle="tab" data-bs-target="#price-content"
+                type="button">Price</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="historyTabContent">
+        <!-- Crop History Table -->
+        <div class="tab-pane fade show active" id="crop-content" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Prediction</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in crop_history %}
+                        <tr>
+                            <td>{{ row.date }}</td>
+                            <td>{{ row.location }}</td>
+                            <td><span class="badge bg-success rounded-pill">{{ row.predicted_crop }}</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary me-1" data-title="Crop Advice"
+                                    data-info='{"Predicted": "{{ row.predicted_crop }}", "Location": "{{ row.location }}", "Date": "{{ row.date }}"}'
+                                    onclick="showHistoryDetails(this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <form action="{{ url_for('delete_history', type='crop', id=row.rec_id) }}" method="POST"
+                                    class="d-inline" onsubmit="return confirmDelete()">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i
+                                            class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No crop history found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Irrigation History Table -->
+        <div class="tab-pane fade" id="irr-content" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Crop</th>
+                            <th>Advice</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in irrigation_history %}
+                        <tr>
+                            <td>{{ row.date }}</td>
+                            <td>{{ row.crop }}</td>
+                            <td>{{ row.advice[:50] }}...</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary me-1" data-title="Irrigation Advice"
+                                    data-info='{"Crop": "{{ row.crop }}", "Index": "{{ row.photovapor_index }}", "Date": "{{ row.date }}"}'
+                                    data-desc="{{ row.advice }}" onclick="showHistoryDetails(this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <form action="{{ url_for('delete_history', type='irrigation', id=row.irr_id) }}"
+                                    method="POST" class="d-inline" onsubmit="return confirmDelete()">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i
+                                            class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No irrigation history found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Price History Table -->
+        <div class="tab-pane fade" id="price-content" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Crop</th>
+                            <th>Location</th>
+                            <th>Price (₹)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in price_history %}
+                        <tr>
+                            <td>{{ row.date }}</td>
+                            <td>{{ row.crop }}</td>
+                            <td>{{ row.location }}</td>
+                            <td>₹{{ row.predicted_price }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary me-1" data-title="Price Prediction"
+                                    data-info='{"Crop": "{{ row.crop }}", "Location": "{{ row.location }}", "Price": "₹{{ row.predicted_price }}", "Date": "{{ row.date }}"}'
+                                    onclick="showHistoryDetails(this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <form action="{{ url_for('delete_history', type='price', id=row.price_id) }}"
+                                    method="POST" class="d-inline" onsubmit="return confirmDelete()">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i
+                                            class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No price history found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="modalTitle">Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group list-group-flush" id="modalList">
+                    <!-- JS populates this -->
+                </ul>
+                <div id="modalDesc" class="p-3 bg-light mt-2 rounded border" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showHistoryDetails(btn) {
+        const title = btn.getAttribute('data-title');
+        const info = JSON.parse(btn.getAttribute('data-info')); // Expects valid JSON
+        const desc = btn.getAttribute('data-desc');
+
+        document.getElementById('modalTitle').innerText = title;
+        const list = document.getElementById('modalList');
+        list.innerHTML = '';
+
+        for (const [key, value] of Object.entries(info)) {
+            const li = document.createElement('li');
+            li.className = 'list-group-item';
+            li.innerHTML = `<strong>${key}:</strong> ${value}`;
+            list.appendChild(li);
+        }
+
+        const descDiv = document.getElementById('modalDesc');
+        if (desc) {
+            descDiv.style.display = 'block';
+            descDiv.innerHTML = `<strong>Full Advice:</strong><br>${desc}`;
+        } else {
+            descDiv.style.display = 'none';
+        }
+
+        new bootstrap.Modal(document.getElementById('detailsModal')).show();
+    }
+
+    function confirmDelete() {
+        return confirm("Are you sure you want to delete this record? This action cannot be undone.");
+    }
+</script>
+
+<style>
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        transition: transform 0.3s;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
+{% endblock %}

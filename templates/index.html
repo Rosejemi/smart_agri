@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="text-center py-5 mb-5 bg-light rounded-3">
+    <h1 class="display-4 fw-bold text-success">AgroSmart 2.0</h1>
+    <p class="lead text-muted">AI-based decision support system for modern, sustainable farming.</p>
+    {% if not current_user.is_authenticated %}
+    <a href="/login" class="btn btn-primary btn-lg mt-3">Get Started</a>
+    {% endif %}
+</div>
+
+<!-- Feature Cards -->
+<div class="row g-4 justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center p-3 hover-shadow">
+            <div class="card-body">
+                <i class="fas fa-seedling text-success mb-3" style="font-size: 3rem;"></i>
+                <h5 class="card-title fw-bold">Crop Recommendation</h5>
+                <p class="card-text text-muted">Get AI-driven crop advice based on soil and real-time weather.</p>
+                <a href="/crop" class="btn btn-outline-success stretched-link">Predict Crop</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center p-3 hover-shadow">
+            <div class="card-body">
+                <i class="fas fa-vial text-info mb-3" style="font-size: 3rem;"></i>
+                <h5 class="card-title fw-bold">Soil Parameters</h5>
+                <p class="card-text text-muted">Automatic soil profiling without manual testing.</p>
+                <a href="/soil" class="btn btn-outline-info stretched-link">Check Soil</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center p-3 hover-shadow">
+            <div class="card-body">
+                <i class="fas fa-chart-line text-warning mb-3" style="font-size: 3rem;"></i>
+                <h5 class="card-title fw-bold">Price Prediction</h5>
+                <p class="card-text text-muted">Forecast market prices to plan your selling strategy.</p>
+                <a href="/price" class="btn btn-outline-warning stretched-link">Check Prices</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center p-3 hover-shadow">
+            <div class="card-body">
+                <i class="fas fa-tint text-primary mb-3" style="font-size: 3rem;"></i>
+                <h5 class="card-title fw-bold">Smart Irrigation</h5>
+                <p class="card-text text-muted">Photovapor-aware irrigation advice to save water.</p>
+                <a href="/irrigation" class="btn btn-outline-primary stretched-link">Irrigation Plan</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center p-3 hover-shadow border-danger">
+            <div class="card-body">
+                <i class="fas fa-bullhorn text-danger mb-3" style="font-size: 3rem;"></i>
+                <h5 class="card-title fw-bold">Scheme Tracker</h5>
+                <p class="card-text text-muted">Track government subsidies and schemes relevant to you.</p>
+                <a href="/schemes" class="btn btn-outline-danger stretched-link">View Schemes</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        transition: transform 0.3s;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
+{% endblock %}

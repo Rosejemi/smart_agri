@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 800px; margin: 0 auto;">
+    <h2><i class="fas fa-location-dot"></i> Enter Farm Details</h2>
+    <p style="margin-bottom: 2rem;">Select your location to automatically fetch soil and weather data.</p>
+
+    <form action="/results" method="POST">
+        <div style="position: relative; margin-bottom: 1rem;">
+            <label for="district">Select District</label>
+            <div style="display: flex; gap: 10px;">
+                <input list="district-list" type="text" name="district" id="district-input" required placeholder="Enter or Detect Location" style="flex: 1; margin: 0;">
+                <datalist id="district-list">
+                    {% for d in districts %}
+                    <option value="{{ d }}">
+                    {% endfor %}
+                </datalist>
+                <button type="button" class="btn" id="detect-btn" onclick="detectLocation()" style="width: auto; padding: 10px; margin: 0;" title="Use Live Location"><i class="fas fa-location-arrow"></i></button>
+            </div>
+            <small id="location-status" style="display: block; margin-top: 5px; color: #666;">Select, type, or use live location</small>
+        </div>
+
+        <div>
+            <label for="area">Land Area (in Acres)</label>
+            <input type="number" step="0.1" name="area" id="area" placeholder="e.g. 2.5" required>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%;">Get Recommendations</button>
+    </form>
+</div>
+{% endblock %}
